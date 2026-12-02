@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: sentinel
+  datasource:
+    # v1 uses an in-memory database: data is lost on restart.
+    url: jdbc:h2:mem:sentinel;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    # Keep DB access inside the service layer; no lazy loading from controllers.
+    open-in-view: false
+
+sentinel:
+  security:
+    jwt:
+      issuer: sentinel
+      # Base64-encoded HMAC key (>= 32 bytes). The default is for local development ONLY.
+      # In any real deployment set SENTINEL_JWT_SECRET (e.g. `openssl rand -base64 48`).
+      secret: ${SENTINEL_JWT_SECRET:TSJBZca7rTAmsGZYs4HtIPXgISU071QJcQSu+TC9OJRcA3EJCmIVOwEA2+LUm06N}
+      access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    lockout:
+      max-attempts: 5
+      duration: 15m
+    # Created on startup if no user with this name exists yet.
+    bootstrap-admin:
+      username: ${SENTINEL_ADMIN_USERNAME:admin}
+      password: ${SENTINEL_ADMIN_PASSWORD:change-me-admin-password}
+
+  ingestion:
+    # Services allowed to push events. The client name is recorded as the event's source.
+    clients:
+      - name: demo-web-gateway
+        api-key: ${SENTINEL_DEMO_API_KEY:dev-only-demo-api-key-change-me}
+
+  detection:
+    # Failed logins from one IP (across all accounts, so it also catches password spraying).
+    brute-force:
+      threshold: 5
+      window: 5m
+    # Raw request volume from one IP, as reported by a gateway.
+    request-flood:
+      threshold: 100
+      window: 1m
