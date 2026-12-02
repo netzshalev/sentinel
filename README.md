@@ -1,5 +1,6 @@
 # Sentinel
-n[![CI](https://github.com/netzshalev/sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/netzshalev/sentinel/actions/workflows/ci.yml)
+
+[![CI](https://github.com/netzshalev/sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/netzshalev/sentinel/actions/workflows/ci.yml)
 
 A security monitoring backend in **Java 21 + Spring Boot 4**. Services push security events into it, a pluggable detection engine runs rules on every event, and analysts triage the resulting alerts through a JWT-secured REST API.
 
